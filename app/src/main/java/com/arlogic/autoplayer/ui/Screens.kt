@@ -1,6 +1,7 @@
 package com.arlogic.autoplayer.ui
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -76,6 +78,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,6 +101,9 @@ fun AppScaffold(ps: PlayerState?) {
     var tab by remember { mutableIntStateOf(0) }
     var detail by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showPlayer by remember { mutableStateOf(false) }
+    var watching by remember { mutableStateOf(false) }
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val hideChrome = tab == 4 && watching && landscape
 
     BackHandler(enabled = detail != null && !showPlayer) { detail = null }
 
@@ -105,7 +111,7 @@ fun AppScaffold(ps: PlayerState?) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                Column {
+                if (!hideChrome) Column {
                     if (ps?.current != null) MiniPlayer(ps) { showPlayer = true }
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         val items = listOf(
@@ -113,6 +119,7 @@ fun AppScaffold(ps: PlayerState?) {
                             "Search" to Icons.Filled.Search,
                             "Playlists" to Icons.AutoMirrored.Filled.QueueMusic,
                             "Streams" to Icons.Filled.Cloud,
+                            "Watch" to Icons.Filled.Movie,
                         )
                         items.forEachIndexed { i, (label, icon) ->
                             NavigationBarItem(
@@ -134,7 +141,8 @@ fun AppScaffold(ps: PlayerState?) {
                     0 -> LibraryScreen(ps) { k, t -> detail = k to t }
                     1 -> SearchScreen(ps)
                     2 -> PlaylistsScreen { k, t -> detail = k to t }
-                    else -> StreamsScreen(ps)
+                    3 -> StreamsScreen(ps)
+                    else -> WatchScreen(ps, landscape) { watching = it }
                 }
             }
         }
